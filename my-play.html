@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MY PLAY | Created by MKR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070913;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --dragon-color: #ff3b5c;
+            --eagle-color: #00d2ff;
+            --tiger-color: #ffaa00;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(255, 59, 92, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(0, 210, 255, 0.08) 0%, transparent 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-reset {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-reset:hover {
+            background: var(--danger);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            box-shadow: 0 8px 25px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.7);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.6);
+        }
+
+        /* Main Container */
+        main {
+            width: 100%;
+            max-width: 900px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Welcome Screen */
+        .hero-box {
+            text-align: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 50px 30px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-characters {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .char-badge {
+            width: 85px;
+            height: 85px;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .char-badge:nth-child(2) { animation-delay: 0.5s; }
+        .char-badge:nth-child(3) { animation-delay: 1s; }
+
+        .char-badge span {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+            color: var(--text-muted);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-box h2 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .hero-box p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 520px;
+            margin: 0 auto 35px auto;
+            line-height: 1.6;
+        }
+
+        .btn-mega {
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            border-radius: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Lobby Screen */
+        .lobby-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 35px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .lobby-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .stats-pill {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            color: #c7d2fe;
+            font-size: 0.95rem;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            min-height: 140px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+
+        .player-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.3s;
+        }
+
+        .player-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .player-info h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .player-info .bet-tag {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.12);
+            padding: 3px 10px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .secret-shield {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lobby-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Add User Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 15, 0.85);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #101426;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 28px;
+            padding: 32px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+
+        /* 3 Choice Cards */
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 18px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .choice-card .emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 8px;
+            transition: transform 0.25s ease;
+        }
+
+        .choice-card .title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .choice-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .choice-card.selected-dragon {
+            border-color: var(--dragon-color);
+            background: rgba(255, 59, 92, 0.15);
+            box-shadow: 0 0 25px rgba(255, 59, 92, 0.35);
+        }
+
+        .choice-card.selected-eagle {
+            border-color: var(--eagle-color);
+            background: rgba(0, 210, 255, 0.15);
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.35);
+        }
+
+        .choice-card.selected-tiger {
+            border-color: var(--tiger-color);
+            background: rgba(255, 170, 0, 0.15);
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.35);
+        }
+
+        .choice-card.selected-dragon .emoji,
+        .choice-card.selected-eagle .emoji,
+        .choice-card.selected-tiger .emoji {
+            transform: scale(1.15);
+        }
+
+        /* Money Step */
+        #moneySection {
+            display: none;
+            animation: fadeIn 0.35s ease forwards;
+        }
+
+        .quick-amounts {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chip-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chip-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 8px;
+            display: none;
+        }
+
+        /* Result Screen */
+        .result-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 40px 30px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .winner-showcase {
+            margin: 20px auto 30px auto;
+            width: 150px;
+            height: 150px;
+            border-radius: 35px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 50px rgba(99, 102, 241, 0.4);
+        }
+
+        .winner-showcase .big-emoji {
+            font-size: 4.5rem;
+            line-height: 1;
+        }
+
+        .winner-showcase .win-label {
+            font-size: 1.1rem;
+            font-weight: 900;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .pool-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 550px;
+            margin: 20px auto;
+        }
+
+        .pool-stat {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px 8px;
+        }
+
+        .pool-stat.is-winner-stat {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .pool-stat .p-beast {
+            font-size: 1.3rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .pool-stat .p-rs {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .winners-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 550px;
+            margin: 25px auto;
+        }
+
+        .winner-row {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 16px 22px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .winner-row .w-name {
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .winner-row .w-prize {
+            font-weight: 900;
+            color: #34d399;
+            font-size: 1.1rem;
+        }
+
+        .all-players-reveal {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .reveal-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        footer span {
+            font-weight: 900;
+            background: linear-gradient(90deg, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @media (max-width: 600px) {
+            .hero-box h2 { font-size: 1.9rem; }
+            .char-badge { width: 70px; height: 70px; font-size: 2rem; }
+            .lobby-panel { padding: 22px; }
+            .lobby-footer { flex-direction: column; }
+            .lobby-footer .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🎮</div>
+            <h1>MY PLAY</h1>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-reset" onclick="resetGame()">
+                🔄 Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Step 1: Modern Landing Screen -->
+        <section id="welcomeScreen" class="screen active">
+            <div class="hero-box">
+                <div class="hero-characters">
+                    <div class="char-badge">🐲<span>Dragon</span></div>
+                    <div class="char-badge">🦅<span>Eagle</span></div>
+                    <div class="char-badge">🐯<span>Tiger</span></div>
+                </div>
+                <h2>MY PLAY ARENA</h2>
+                <p>Choose your beast secretly, place your entry amount (20 Rs – 500 Rs), and compete in multiplayer mode.</p>
+                <button class="btn btn-primary btn-mega" onclick="openLobby()">
+                    ⚡ Multiple Play
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 2: Multiplayer Lobby Screen -->
+        <section id="lobbyScreen" class="screen">
+            <div class="lobby-panel">
+                <div class="lobby-header">
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 800;">Multiplayer Lobby</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">All player choices stay 100% hidden until Start!</p>
+                    </div>
+                    <div class="stats-pill" id="playerCountBadge">Players: 0</div>
+                </div>
+
+                <div class="players-grid" id="playersList">
+                    <div class="empty-state">
+                        No players added yet. Click <strong>"+ Add User"</strong> to join the match!
+                    </div>
+                </div>
+
+                <div class="lobby-footer">
+                    <button class="btn btn-primary" onclick="openAddUserModal()">
+                        ➕ Add User
+                    </button>
+                    <button class="btn btn-success" id="startBtn" onclick="startGame()" style="opacity: 0.5; pointer-events: none;">
+                        🚀 Start Game
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Result Screen -->
+        <section id="resultScreen" class="screen">
+            <div class="result-box">
+                <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.85rem; color: #a5b4fc; font-weight: 800;" id="resultStatusText">Calculating Arena...</p>
+                
+                <div class="winner-showcase" id="winnerCard">
+                    <span class="big-emoji" id="winEmoji">❓</span>
+                    <span class="win-label" id="winName">---</span>
+                </div>
+
+                <h2 id="resultHeadline" style="font-size: 1.8rem; font-weight: 900; margin-bottom: 8px;"></h2>
+                <p id="resultSubtext" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+
+                <!-- Total Rs per option breakdown -->
+                <div class="pool-summary" id="poolSummary" style="display: none;"></div>
+
+                <div class="winners-list" id="winnersList"></div>
+
+                <div class="all-players-reveal" id="allRevealSection" style="display: none;">
+                    <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #cbd5e1; margin-bottom: 10px;">Player Choices & Payouts</h4>
+                    <div id="revealList"></div>
+                </div>
+
+                <div style="margin-top: 30px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="playNextRound()">
+                        🔁 Next Round
+                    </button>
+                    <button class="btn btn-reset" onclick="resetGame()">
+                        🗑️ Reset All Data
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add User Modal -->
+    <div class="modal-overlay" id="addUserModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Add New Player</h3>
+                <button class="close-btn" onclick="closeAddUserModal()">✕</button>
+            </div>
+
+            <!-- 1. User Name -->
+            <div class="form-group">
+                <label>1. Enter Player Name</label>
+                <input type="text" id="playerNameInput" class="input-field" placeholder="e.g. Ali, Hamza, Taqi..." autocomplete="off">
+            </div>
+
+            <!-- 2. Choose Option -->
+            <div class="form-group">
+                <label>2. Choose Your Beast (Secret)</label>
+                <div class="choice-grid">
+                    <div class="choice-card" id="opt-dragon" onclick="selectBeast('dragon')">
+                        <span class="emoji">🐲</span>
+                        <span class="title">Dragon</span>
+                    </div>
+                    <div class="choice-card" id="opt-eagle" onclick="selectBeast('eagle')">
+                        <span class="emoji">🦅</span>
+                        <span class="title">Eagle</span>
+                    </div>
+                    <div class="choice-card" id="opt-tiger" onclick="selectBeast('tiger')">
+                        <span class="emoji">🐯</span>
+                        <span class="title">Tiger</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Money Input (Revealed after beast selection) -->
+            <div class="form-group" id="moneySection">
+                <label>3. Write Money to Pay (20 Rs – 500 Rs)</label>
+                <input type="number" id="playerMoneyInput" class="input-field" min="20" max="500" placeholder="Enter amount between 20 and 500 Rs">
+                <div class="quick-amounts">
+                    <button type="button" class="chip-btn" onclick="setAmount(20)">20 Rs</button>
+                    <button type="button" class="chip-btn" onclick="setAmount(50)">50 Rs</button>
+                    <button type="button" class="chip-btn" onclick="setAmount(100)">100 Rs</button>
+                    <button type="button" class="chip-btn" onclick="setAmount(200)">200 Rs</button>
+                    <button type="button" class="chip-btn" onclick="setAmount(300)">300 Rs</button>
+                    <button type="button" class="chip-btn" onclick="setAmount(500)">500 Rs</button>
+                </div>
+            </div>
+
+            <p class="error-msg" id="formError"></p>
+
+            <button class="btn btn-success" style="width: 100%; margin-top: 10px; padding: 15px;" onclick="saveUser()">
+                🔒 Lock & Save Player
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        Created by <span>MKR</span>
+    </footer>
+
+    <script>
+        let players = JSON.parse(localStorage.getItem('myplay_mkr_players')) || [];
+        let currentSelectedBeast = null;
+
+        const beastMeta = {
+            dragon: { name: 'Dragon', emoji: '🐲', color: '#ff3b5c' },
+            eagle:  { name: 'Eagle',  emoji: '🦅', color: '#00d2ff' },
+            tiger:  { name: 'Tiger',  emoji: '🐯', color: '#ffaa00' }
+        };
+
+        window.onload = () => {
+            if (players.length > 0) {
+                showScreen('lobbyScreen');
+                renderLobby();
+            }
+        };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function openLobby() {
+            showScreen('lobbyScreen');
+            renderLobby();
+        }
+
+        function openAddUserModal() {
+            document.getElementById('playerNameInput').value = '';
+            document.getElementById('playerMoneyInput').value = '';
+            currentSelectedBeast = null;
+            document.getElementById('moneySection').style.display = 'none';
+            document.getElementById('formError').style.display = 'none';
+            
+            document.querySelectorAll('.choice-card').forEach(c => {
+                c.classList.remove('selected-dragon', 'selected-eagle', 'selected-tiger');
+            });
+
+            document.getElementById('addUserModal').classList.add('open');
+            setTimeout(() => document.getElementById('playerNameInput').focus(), 100);
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('open');
+        }
+
+        function selectBeast(beast) {
+            currentSelectedBeast = beast;
+            document.querySelectorAll('.choice-card').forEach(c => {
+                c.classList.remove('selected-dragon', 'selected-eagle', 'selected-tiger');
+            });
+            document.getElementById(`opt-${beast}`).classList.add(`selected-${beast}`);
+            
+            document.getElementById('moneySection').style.display = 'block';
+            document.getElementById('formError').style.display = 'none';
+        }
+
+        function setAmount(val) {
+            document.getElementById('playerMoneyInput').value = val;
+        }
+
+        function saveUser() {
+            const name = document.getElementById('playerNameInput').value.trim();
+            const amount = parseInt(document.getElementById('playerMoneyInput').value, 10);
+            const errorEl = document.getElementById('formError');
+
+            if (!name) {
+                errorEl.textContent = '⚠️ Please enter player name first.';
+                errorEl.style.display = 'block';
+                return;
+            }
+            if (!currentSelectedBeast) {
+                errorEl.textContent = '⚠️ Please select Dragon, Eagle, or Tiger.';
+                errorEl.style.display = 'block';
+                return;
+            }
+            if (isNaN(amount) || amount < 20 || amount > 500) {
+                errorEl.textContent = '⚠️ Amount must be between 20 Rs and 500 Rs.';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            players.push({
+                id: Date.now(),
+                name: name,
+                beast: currentSelectedBeast,
+                amount: amount
+            });
+
+            localStorage.setItem('myplay_mkr_players', JSON.stringify(players));
+            closeAddUserModal();
+            renderLobby();
+        }
+
+        function renderLobby() {
+            const listEl = document.getElementById('playersList');
+            const badgeEl = document.getElementById('playerCountBadge');
+            const startBtn = document.getElementById('startBtn');
+
+            badgeEl.textContent = `Players: ${players.length}`;
+
+            if (players.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        No players added yet. Click <strong>"+ Add User"</strong> to join the match!
+                    </div>`;
+                startBtn.style.opacity = '0.5';
+                startBtn.style.pointerEvents = 'none';
+                return;
+            }
+
+            startBtn.style.opacity = '1';
+            startBtn.style.pointerEvents = 'auto';
+
+            listEl.innerHTML = players.map((p, index) => `
+                <div class="player-card">
+                    <div class="player-info">
+                        <h4>#${index + 1} ${escapeHtml(p.name)}</h4>
+                        <span class="bet-tag">Paid: ${p.amount} Rs</span>
+                    </div>
+                    <div class="secret-shield" title="Secret Choice Locked">🔒</div>
+                </div>
+            `).join('');
+        }
+
+        function startGame() {
+            if (players.length === 0) return;
+
+            showScreen('resultScreen');
+            document.getElementById('winnersList').innerHTML = '';
+            document.getElementById('poolSummary').style.display = 'none';
+            document.getElementById('allRevealSection').style.display = 'none';
+            document.getElementById('resultHeadline').textContent = 'Revealing Secret Winner...';
+            document.getElementById('resultSubtext').textContent = 'Checking which option has the lowest total Rs';
+            document.getElementById('resultStatusText').textContent = 'ARENA SPINNING';
+
+            const keys = ['dragon', 'eagle', 'tiger'];
+            let tick = 0;
+            const winCard = document.getElementById('winnerCard');
+            const winEmoji = document.getElementById('winEmoji');
+            const winName = document.getElementById('winName');
+
+            const interval = setInterval(() => {
+                const k = keys[tick % 3];
+                winEmoji.textContent = beastMeta[k].emoji;
+                winName.textContent = beastMeta[k].name;
+                winCard.style.borderColor = beastMeta[k].color;
+                tick++;
+            }, 120);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                calculateAndShowWinner();
+            }, 1800);
+        }
+
+        function calculateAndShowWinner() {
+            // Calculate total Rs placed on each option
+            const totalRs = { dragon: 0, eagle: 0, tiger: 0 };
+            players.forEach(p => {
+                totalRs[p.beast] += p.amount;
+            });
+
+            // Only consider options where at least 1 player placed money (totalRs > 0)
+            const activeOptions = Object.keys(totalRs).filter(k => totalRs[k] > 0);
+            let minRs = Infinity;
+            activeOptions.forEach(k => {
+                if (totalRs[k] < minRs) minRs = totalRs[k];
+            });
+
+            // Option(s) with the lowest total Rs win
+            const lowestRsOptions = activeOptions.filter(k => totalRs[k] === minRs);
+            const winningBeast = lowestRsOptions[Math.floor(Math.random() * lowestRsOptions.length)];
+            const meta = beastMeta[winningBeast];
+
+            // Update Winner Showcase
+            const winCard = document.getElementById('winnerCard');
+            winCard.style.borderColor = meta.color;
+            winCard.style.boxShadow = `0 0 60px ${meta.color}66`;
+            document.getElementById('winEmoji').textContent = meta.emoji;
+            document.getElementById('winName').textContent = meta.name.toUpperCase();
+            document.getElementById('resultStatusText').textContent = '🏆 ARENA WINNER';
+
+            document.getElementById('resultHeadline').textContent = `${meta.name} Wins the Match!`;
+            document.getElementById('resultSubtext').textContent = `Lowest Rs option (${minRs} Rs) wins! Winners get 2x their money.`;
+
+            // Show total Rs breakdown across Dragon, Eagle, Tiger
+            const poolSummaryEl = document.getElementById('poolSummary');
+            poolSummaryEl.style.display = 'grid';
+            poolSummaryEl.innerHTML = ['dragon', 'eagle', 'tiger'].map(k => `
+                <div class="pool-stat ${k === winningBeast ? 'is-winner-stat' : ''}">
+                    <span class="p-beast">${beastMeta[k].emoji} ${beastMeta[k].name}</span>
+                    <span class="p-rs">${totalRs[k]} Rs</span>
+                </div>
+            `).join('');
+
+            // Render Winners with 2x payout (e.g., 100 Rs -> 200 Rs)
+            const winners = players.filter(p => p.beast === winningBeast);
+            const winnersListEl = document.getElementById('winnersList');
+            winnersListEl.innerHTML = winners.map(w => {
+                const payout = w.amount * 2;
+                return `
+                    <div class="winner-row">
+                        <span class="w-name">👑 ${escapeHtml(w.name)} (${meta.emoji} ${w.amount} Rs)</span>
+                        <span class="w-prize">${payout} Rs Won!</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Reveal everyone's secret choice & result
+            const revealListEl = document.getElementById('revealList');
+            revealListEl.innerHTML = players.map(p => {
+                const b = beastMeta[p.beast];
+                const isWin = p.beast === winningBeast;
+                return `
+                    <div class="reveal-item" style="${isWin ? 'color: #34d399; font-weight: 700;' : ''}">
+                        <span>${escapeHtml(p.name)} (Paid: ${p.amount} Rs)</span>
+                        <span>${b.emoji} ${b.name} ${isWin ? `✅ (+${p.amount * 2} Rs)` : '❌'}</span>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('allRevealSection').style.display = 'block';
+        }
+
+        function playNextRound() {
+            players = [];
+            localStorage.removeItem('myplay_mkr_players');
+            openLobby();
+        }
+
+        function resetGame() {
+            players = [];
+            currentSelectedBeast = null;
+            localStorage.removeItem('myplay_mkr_players');
+            closeAddUserModal();
+            showScreen('welcomeScreen');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
