@@ -37,21 +37,25 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install APK tools
+      - name: Install tools and latest Apktool
         run: |
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq apktool zipalign apksigner curl unzip file
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq zipalign apksigner aapt curl unzip file jq
+
+          APKTOOL_URL=$(curl -sL https://api.github.com/repos/iBotPeaches/Apktool/releases/latest | jq -r '.assets[] | select(.name | endswith(".jar")) | .browser_download_url' | head -n 1)
+          test -n "$APKTOOL_URL"
+          curl -fSL -o /usr/local/bin/apktool.jar "$APKTOOL_URL"
+          printf '#!/usr/bin/env bash\nexec java -jar /usr/local/bin/apktool.jar "$@"\n' | sudo tee /usr/local/bin/apktool >/dev/null
+          sudo chmod +x /usr/local/bin/apktool
+          apktool -version
 
       - name: Download and extract XAPK
         env:
           XAPK_URL: ${{ inputs.xapk_url }}
         run: |
           curl -fSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36" -o game.xapk "$XAPK_URL"
-          ls -lh game.xapk
-          file game.xapk
           mkdir -p extracted_xapk
           unzip -o game.xapk -d extracted_xapk
-          ls -la extracted_xapk
 
       - name: Decompile main APK
         run: |
@@ -61,7 +65,7 @@ jobs:
           rm -rf decompiled_app
           apktool d -f "$MAIN_APK" -o decompiled_app
 
-      - name: Update app name
+      - name: Fix invalid dollar filenames and update app name
         env:
           NEW_APP_NAME: ${{ inputs.app_name }}
         run: |
@@ -70,10 +74,47 @@ jobs:
           import re
           import xml.etree.ElementTree as ET
 
-          new_name = os.environ["NEW_APP_NAME"]
           decompiled_dir = "decompiled_app"
-          updated = False
+          new_name = os.environ["NEW_APP_NAME"]
 
+          # 1. Rename files starting with '$' inside res/ and update references
+          renames = {}
+          res_dir = os.path.join(decompiled_dir, "res")
+          for root_dir, _, files in os.walk(res_dir):
+              for fname in files:
+                  if fname.startswith("$"):
+                      safe_fname = "dlr_" + fname.lstrip("$")
+                      old_path = os.path.join(root_dir, fname)
+                      new_path = os.path.join(root_dir, safe_fname)
+                      os.rename(old_path, new_path)
+
+                      old_base = os.path.splitext(fname)[0]
+                      new_base = os.path.splitext(safe_fname)[0]
+                      renames[old_base] = new_base
+
+          print(f"Renamed {len(renames)} '$' resource files.")
+
+          if renames:
+              for root_dir, _, files in os.walk(decompiled_dir):
+                  for fname in files:
+                      if fname.endswith((".xml", ".json")):
+                          fpath = os.path.join(root_dir, fname)
+                          try:
+                              with open(fpath, "r", encoding="utf-8") as f:
+                                  content = f.read()
+                          except UnicodeDecodeError:
+                              continue
+
+                          updated_content = content
+                          for old_b, new_b in renames.items():
+                              updated_content = updated_content.replace(old_b, new_b)
+
+                          if updated_content != content:
+                              with open(fpath, "w", encoding="utf-8") as f:
+                                  f.write(updated_content)
+
+          # 2. Update app_name in strings.xml
+          updated_name = False
           strings_path = os.path.join(decompiled_dir, "res", "values", "strings.xml")
           if os.path.exists(strings_path):
               tree = ET.parse(strings_path)
@@ -82,15 +123,15 @@ jobs:
                   if elem.attrib.get("name") == "app_name":
                       print(f"Updating app_name: {elem.text!r} -> {new_name!r}")
                       elem.text = new_name
-                      updated = True
-              if updated:
+                      updated_name = True
+              if updated_name:
                   tree.write(strings_path, encoding="utf-8", xml_declaration=True)
 
+          # 3. Update direct android:label in AndroidManifest.xml if present
           manifest_path = os.path.join(decompiled_dir, "AndroidManifest.xml")
           if os.path.exists(manifest_path):
               with open(manifest_path, "r", encoding="utf-8") as f:
                   manifest = f.read()
-
               new_manifest, count = re.subn(
                   r'(android:label=")(?!@string/)([^"]*)(")',
                   lambda m: f"{m.group(1)}{new_name}{m.group(3)}",
@@ -101,15 +142,11 @@ jobs:
                   with open(manifest_path, "w", encoding="utf-8") as f:
                       f.write(new_manifest)
                   print(f"Updating AndroidManifest android:label -> {new_name!r}")
-                  updated = True
-
-          if not updated:
-              print("Warning: No app_name string or direct android:label matched.")
           EOF
 
       - name: Rebuild, align, and sign APK
         run: |
-          apktool b decompiled_app -o rebuilt_unsigned.apk
+          apktool b --use-aapt2 decompiled_app -o rebuilt_unsigned.apk
           keytool -genkeypair -v -keystore debug.keystore -alias androiddebugkey \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass android -keypass android \
