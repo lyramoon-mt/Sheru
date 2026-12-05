@@ -1,0 +1,129 @@
+name: Build and Release Sheru Bhai APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag name (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+      release_name:
+        description: "Release title"
+        required: true
+        default: "Sheru Bhai by Muhammad Taqi"
+      app_name:
+        description: "New Android app display name"
+        required: true
+        default: "sheru bhai by Muhammad Taqi"
+      xapk_url:
+        description: "Direct download URL for XAPK/APK"
+        required: true
+        default: "https://d.apkpure.com/b/XAPK/com.peg.gangster.game.crime.game?version=latest"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install APK tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq apktool zipalign apksigner curl unzip file
+
+      - name: Download and extract XAPK
+        env:
+          XAPK_URL: ${{ inputs.xapk_url }}
+        run: |
+          curl -fSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36" -o game.xapk "$XAPK_URL"
+          ls -lh game.xapk
+          file game.xapk
+          mkdir -p extracted_xapk
+          unzip -o game.xapk -d extracted_xapk
+          ls -la extracted_xapk
+
+      - name: Decompile main APK
+        run: |
+          MAIN_APK=$(find extracted_xapk -type f -name "*.apk" -printf "%s %p\n" | sort -nr | head -n 1 | cut -d' ' -f2-)
+          echo "Selected main APK: $MAIN_APK"
+          test -n "$MAIN_APK"
+          rm -rf decompiled_app
+          apktool d -f "$MAIN_APK" -o decompiled_app
+
+      - name: Update app name
+        env:
+          NEW_APP_NAME: ${{ inputs.app_name }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import xml.etree.ElementTree as ET
+
+          new_name = os.environ["NEW_APP_NAME"]
+          decompiled_dir = "decompiled_app"
+          updated = False
+
+          strings_path = os.path.join(decompiled_dir, "res", "values", "strings.xml")
+          if os.path.exists(strings_path):
+              tree = ET.parse(strings_path)
+              root = tree.getroot()
+              for elem in root.findall("string"):
+                  if elem.attrib.get("name") == "app_name":
+                      print(f"Updating app_name: {elem.text!r} -> {new_name!r}")
+                      elem.text = new_name
+                      updated = True
+              if updated:
+                  tree.write(strings_path, encoding="utf-8", xml_declaration=True)
+
+          manifest_path = os.path.join(decompiled_dir, "AndroidManifest.xml")
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as f:
+                  manifest = f.read()
+
+              new_manifest, count = re.subn(
+                  r'(android:label=")(?!@string/)([^"]*)(")',
+                  lambda m: f"{m.group(1)}{new_name}{m.group(3)}",
+                  manifest,
+                  count=1,
+              )
+              if count > 0 and new_manifest != manifest:
+                  with open(manifest_path, "w", encoding="utf-8") as f:
+                      f.write(new_manifest)
+                  print(f"Updating AndroidManifest android:label -> {new_name!r}")
+                  updated = True
+
+          if not updated:
+              print("Warning: No app_name string or direct android:label matched.")
+          EOF
+
+      - name: Rebuild, align, and sign APK
+        run: |
+          apktool b decompiled_app -o rebuilt_unsigned.apk
+          keytool -genkeypair -v -keystore debug.keystore -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          zipalign -p 4 rebuilt_unsigned.apk rebuilt_aligned.apk
+          apksigner sign --ks debug.keystore --ks-key-pass pass:android \
+            --ks-pass pass:android --out sheru_bhai_by_Muhammad_Taqi.apk rebuilt_aligned.apk
+          apksigner verify sheru_bhai_by_Muhammad_Taqi.apk
+          ls -lh sheru_bhai_by_Muhammad_Taqi.apk
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          name: ${{ inputs.release_name }}
+          files: sheru_bhai_by_Muhammad_Taqi.apk
+          generate_release_notes: true
